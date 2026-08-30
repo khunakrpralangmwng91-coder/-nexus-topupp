@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NEXUS TOPUP</title>
+    <style>
+        :root {
+            --bg: #0b0e17;
+            --card: #141926;
+            --border: #232d42;
+            --primary: #7928ca;
+            --accent: #00f0ff;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text: #f1f5f9;
+            --muted: #8b9bb4;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 30px;
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo { font-size: 1.1rem; font-weight: 800; color: #fff; }
+        .logo span { color: var(--accent); }
+
+        .wallet-box {
+            background: #0f121d;
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        .wallet-money { color: var(--success); font-weight: bold; }
+
+        /* Container */
+        .container {
+            max-width: 450px;
+            margin: 12px auto;
+            padding: 0 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Tabs */
+        .tab-menu {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background: var(--card);
+            padding: 4px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            padding: 10px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            color: #fff;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .card-title {
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+
+        /* Grids & Buttons */
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+
+        .btn-select {
+            background: #0f121d;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 4px;
+            text-align: center;
+            color: var(--text);
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .btn-select.active {
+            border-color: var(--accent);
+            background: rgba(0, 240, 255, 0.12);
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            background: #0f121d;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+            user-select: text;
+        }
+
+        /* QR Code */
+        .qr-area {
+            text-align: center;
+            background: #fff;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .qr-area img { width: 160px; height: 160px; display: block; margin: 0 auto; }
+        .qr-area p { color: #111; font-size: 0.8rem; font-weight: bold; margin-top: 4px; }
+
+        /* Upload */
+        .upload-zone {
+            border: 2px dashed var(--accent);
+            background: #0f121d;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            color: var(--accent);
+            font-size: 0.85rem;
+        }
+
+        .preview-img {
+            width: 100%;
+            max-height: 160px;
+            object-fit: contain;
+            margin-top: 10px;
+            display: none;
+            border-radius: 6px;
+        }
+
+        /* Action Buttons */
+        .btn-submit {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .btn-submit:active { opacity: 0.8; transform: scale(0.98); }
+
+        .hidden { display: none; }
+
+        /* Custom In-App Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.75);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 9999;
+        }
+
+        .modal-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            max-width: 320px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .modal-box h3 { margin-bottom: 8px; color: var(--accent); font-size: 1.1rem; }
+        .modal-box p { font-size: 0.85rem; color: var(--muted); margin-bottom: 15px; line-height: 1.4; }
+        .modal-btn {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">NEXUS<span>TOPUP</span></div>
+        <div class="wallet-box">
+            <span>คงเหลือ: </span>
+            <span class="wallet-money" id="walletDisplay">฿0.00</span>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- เมนูสลับหน้า -->
+        <div class="tab-menu">
+            <button type="button" class="tab-btn active" id="tabBuyBtn" onclick="window.switchTab('buy')">🎮 ซื้อสินค้า</button>
+            <button type="button" class="tab-btn" id="tabDepositBtn" onclick="window.switchTab('deposit')">💳 เติมเงินเข้าเว็บ</button>
+        </div>
+
+        <!-- หน้า 1: ซื้อสินค้า -->
+        <div id="sectionBuy">
+            <section class="card">
+                <div class="card-title">1. เลือกเกม</div>
+                <div class="grid-4">
+                    <button type="button" class="btn-select active" onclick="window.selectGame(this, 'Free Fire')">Free Fire</button>
+                    <button type="button" class="btn-select" onclick="window.selectGame(this, 'RoV')">RoV</button>
+                    <button type="button" class="btn-select" onclick="window.selectGame(this, 'Roblox')">Roblox</button>
+                    <button type="button" class="btn-select" onclick="window.selectGame(this, 'Valorant')">Valorant</button>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-title">2. กรอกไอดีเกม (UID)</div>
+                <input type="text" id="gameUid" placeholder="เช่น 12345678">
+            </section>
+
+            <section class="card">
+                <div class="card-title">3. เลือกแพ็กเกจ</div>
+                <div class="grid-2">
+                    <button type="button" class="btn-select active" onclick="window.selectPackage(this, '100 เพชร', 50)">
+                        <div>100 เพชร</div>
+                        <div style="color:var(--success);">฿50</div>
+                    </button>
+                    <button type="button" class="btn-select" onclick="window.selectPackage(this, '210 เพชร', 100)">
+                        <div>210 เพชร</div>
+                        <div style="color:var(--success);">฿100</div>
+                    </button>
+                    <button type="button" class="btn-select" onclick="window.selectPackage(this, '650 เพชร', 300)">
+                        <div>650 เพชร</div>
+                        <div style="color:var(--success);">฿300</div>
+                    </button>
+                    <button type="button" class="btn-select" onclick="window.selectPackage(this, '1,100 เพชร', 500)">
+                        <div>1,100 เพชร</div>
+                        <div style="color:var(--success);">฿500</div>
+                    </button>
+                </div>
+            </section>
+
+            <section class="card">
+                <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                    <span>ยอดที่ต้องจ่าย:</span>
+                    <span id="buyPriceText" style="color:var(--success); font-size:1.2rem; font-weight:bold;">฿50</span>
+                </div>
+                <button type="button" class="btn-submit" onclick="window.purchaseItem()">ชำระเงินด้วยยอดคงเหลือ</button>
+            </section>
+        </div>
+
+        <!-- หน้า 2: เติมเงินเข้าเว็บ -->
+        <div id="sectionDeposit" class="hidden">
+            <section class="card">
+                <div class="card-title">1. เลือกยอดเงินที่ต้องการเติม</div>
+                <div class="grid-4">
+                    <button type="button" class="btn-select active" onclick="window.selectDeposit(this, 50)">฿50</button>
+                    <button type="button" class="btn-select" onclick="window.selectDeposit(this, 100)">฿100</button>
+                    <button type="button" class="btn-select" onclick="window.selectDeposit(this, 300)">฿300</button>
+                    <button type="button" class="btn-select" onclick="window.selectDeposit(this, 500)">฿500</button>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-title">2. สแกน QR Code พร้อมเพย์</div>
+                <div class="qr-area">
+                    <img id="depositQrImg" src="https://promptpay.io/0812345678/50.png" alt="QR">
+                    <p>สแกนตามยอดที่เลือก</p>
+                </div>
+
+                <div class="upload-zone" onclick="document.getElementById('slipFile').click()">
+                    <div id="slipText">📁 กดเพื่อเลือกรูปสลิป</div>
+                    <input type="file" id="slipFile" accept="image/*" style="display:none;" onchange="window.handleSlip(event)">
+                </div>
+                <img id="slipPreview" class="preview-img" alt="สลิป">
+
+                <button type="button" class="btn-submit" onclick="window.confirmDeposit()">ยืนยันและเพิ่มยอดเงิน</button>
+            </section>
+        </div>
+    </main>
+
+    <!-- Modal Popup แจ้งเตือนในตัว -->
+    <div class="modal-overlay" id="appModal">
+        <div class="modal-box">
+            <h3 id="modalTitle">แจ้งเตือน</h3>
+            <p id="modalMsg">ข้อความ</p>
+            <button type="button" class="modal-btn" onclick="window.closeModal()">ตกลง</button>
+        </div>
+    </div>
+
+    <script>
+        // เบอร์พร้อมเพย์
+        var PROMPTPAY_NUM = "0812345678";
+
+        // ระบบเซฟยอดเงินแบบปลอดภัย ไม่ให้แอป Spck แคชพัง
+        var walletBalance = 0;
+        try {
+            var saved = localStorage.getItem('app_wallet_balance');
+            if (saved) walletBalance = parseFloat(saved) || 0;
+        } catch(e) {
+            walletBalance = 0;
+        }
+
+        var buyData = { game: 'Free Fire', item: '100 เพชร', price: 50 };
+        var depositData = { amount: 50, hasSlip: false };
+
+        function updateWallet() {
+            document.getElementById('walletDisplay').innerText = "฿" + walletBalance.toFixed(2);
+            try {
+                localStorage.setItem('app_wallet_balance', walletBalance.toString());
+            } catch(e) {}
+        }
+        updateWallet();
+
+        // 1. สลับแท็บ
+        window.switchTab = function(tab) {
+            var buySec = document.getElementById('sectionBuy');
+            var depSec = document.getElementById('sectionDeposit');
+            var tabBuy = document.getElementById('tabBuyBtn');
+            var tabDep = document.getElementById('tabDepositBtn');
+
+            if (tab === 'buy') {
+                buySec.className = '';
+                depSec.className = 'hidden';
+                tabBuy.className = 'tab-btn active';
+                tabDep.className = 'tab-btn';
+            } else {
+                buySec.className = 'hidden';
+                depSec.className = '';
+                tabDep.className = 'tab-btn active';
+                tabBuy.className = 'tab-btn';
+            }
+        };
+
+        // 2. เลือกเกม
+        window.selectGame = function(el, name) {
+            var btns = document.querySelectorAll('#sectionBuy .grid-4 .btn-select');
+            for(var i=0; i<btns.length; i++) btns[i].className = 'btn-select';
+            el.className = 'btn-select active';
+            buyData.game = name;
+        };
+
+        // 3. เลือกแพ็กเกจ
+        window.selectPackage = function(el, name, price) {
+            var btns = document.querySelectorAll('#sectionBuy .grid-2 .btn-select');
+            for(var i=0; i<btns.length; i++) btns[i].className = 'btn-select';
+            el.className = 'btn-select active';
+            buyData.item = name;
+            buyData.price = price;
+            document.getElementById('buyPriceText').innerText = "฿" + price;
+        };
+
+        // 4. เลือกยอดเติมเงิน
+        window.selectDeposit = function(el, amount) {
+            var btns = document.querySelectorAll('#sectionDeposit .grid-4 .btn-select');
+            for(var i=0; i<btns.length; i++) btns[i].className = 'btn-select';
+            el.className = 'btn-select active';
+            depositData.amount = amount;
+            document.getElementById('depositQrImg').src = "https://promptpay.io/" + PROMPTPAY_NUM + "/" + amount + ".png";
+        };
+
+        // 5. เลือกรูปสลิป
+        window.handleSlip = function(e) {
+            var file = e.target.files[0];
+            if (file) {
+                document.getElementById('slipText').innerText = "แนบสลิปแล้ว: " + file.name;
+                var reader = new FileReader();
+                reader.onload = function(evt) {
+                    var img = document.getElementById('slipPreview');
+                    img.src = evt.target.result;
+                    img.style.display = 'block';
+                    depositData.hasSlip = true;
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        // 6. Modal Popup
+        window.showModal = function(title, msg) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalMsg').innerText = msg;
+            document.getElementById('appModal').style.display = 'flex';
+        };
+
+        window.closeModal = function() {
+            document.getElementById('appModal').style.display = 'none';
+        };
+
+        // 7. สั่งซื้อสินค้า
+        window.purchaseItem = function() {
+            var uid = document.getElementById('gameUid').value.trim();
+            if (!uid) {
+                window.showModal("แจ้งเตือน", "กรุณากรอกไอดีเกม (UID) ก่อนครับ");
+                return;
+            }
+
+            if (walletBalance < buyData.price) {
+                window.showModal("ยอดเงินไม่พอ", "คุณมีเงิน ฿" + walletBalance.toFixed(2) + " แต่สินค้าราคา ฿" + buyData.price + " กรุณากดเติมเงินเข้าเว็บก่อนครับ");
+                return;
+            }
+
+            // ตัดเงิน
+            walletBalance -= buyData.price;
+            updateWallet();
+            window.showModal("สั่งซื้อสำเร็จ!", "ระบบเติม " + buyData.item + " เข้าไอดี " + uid + " เรียบร้อยแล้ว (ยอดเงินคงเหลือ ฿" + walletBalance.toFixed(2) + ")");
+            document.getElementById('gameUid').value = '';
+        };
+
+        // 8. ยืนยันการเติมเงิน
+        window.confirmDeposit = function() {
+            if (!depositData.hasSlip) {
+                window.showModal("แจ้งเตือน", "กรุณากดแนบรูปสลิปก่อนครับ");
+                return;
+            }
+
+            walletBalance += depositData.amount;
+            updateWallet();
+
+            window.showModal("เติมเงินสำเร็จ!", "ระบบเพิ่มยอดเงิน ฿" + depositData.amount.toFixed(2) + " เข้ากระเป๋าของคุณแล้วครับ");
+
+            // รีเซ็ตหน้าสลิปและสลับไปหน้าซื้อ
+            document.getElementById('slipPreview').style.display = 'none';
+            document.getElementById('slipText').innerText = "📁 กดเพื่อเลือกรูปสลิป";
+            depositData.hasSlip = false;
+            window.switchTab('buy');
+        };
+    </script>
+</body>
+                      </html>
